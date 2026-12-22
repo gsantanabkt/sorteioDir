@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#110d1c">
+  <title>Sorteio Comercial</title>
+  <link rel="icon" href="/throne.png" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="wheel-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7m0 4v7M3 12h7m4 0h7M5.6 5.6l5 5m2.8 2.8 5 5m0-12.8-5 5m-2.8 2.8-5 5"/></symbol>
+    <symbol id="trophy" viewBox="0 0 24 24"><path d="M8 4h8v7a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 3v5m-4 0h8"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 2.8 6.5M3 6v6h6m3-4v4l3 2"/></symbol>
+    <symbol id="users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.9M16 3a4 4 0 0 1 0 8"/><circle cx="9" cy="7" r="4"/></symbol>
+    <symbol id="sparkles" viewBox="0 0 24 24"><path d="M11 2c0 6-3 9-9 9 6 0 9 3 9 9 0-6 3-9 9-9-6 0-9-3-9-9ZM19 2v6m-3-3h6m-2 12v5m-2.5-2.5h5"/></symbol>
+    <symbol id="crown" viewBox="0 0 24 24"><path d="m3 7 4.5 4L12 5l4.5 6L21 7l-2 11H5L3 7Z"/><path d="M6 21h12"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="camera" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#roleta" aria-label="Sorteio Comercial, início">
+        <span class="brand-mark"><svg class="icon"><use href="#wheel-icon"/></svg></span>
+        <span>Sorteio<span class="brand-accent">Comercial</span></span>
+      </a>
+      <nav aria-label="Navegação principal">
+        <a href="#roleta" data-page="roleta"><svg class="icon"><use href="#wheel-icon"/></svg>Roleta</a>
+        <a href="#ranking" data-page="ranking"><svg class="icon"><use href="#trophy"/></svg>Ranking</a>
+        <a href="#historico" data-page="historico"><svg class="icon"><use href="#clock"/></svg>Histórico</a>
+      </nav>
+      <button class="button outline" id="open-people"><svg class="icon"><use href="#users"/></svg><span>Colaboradores</span></button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="notice" id="notice" role="alert" hidden></div>
+    <section id="page-roleta">
+      <div class="page-heading">
+        <div>
+          <h1>Roleta da <em>sorte</em><span class="heading-dot">.</span></h1>
+          <p>Gire a roleta e descubra quem vai ocupar o trono.</p>
+        </div>
+        <span class="count-pill"><svg class="icon"><use href="#users"/></svg><span id="participant-count">0 participantes</span></span>
+      </div>
+
+      <div class="dashboard">
+        <section class="card wheel-card" aria-labelledby="wheel-heading">
+          <div class="card-header wheel-header">
+            <div class="section-icon purple"><svg class="icon"><use href="#wheel-icon"/></svg></div>
+            <h2 id="wheel-heading">Roleta</h2>
+            <span class="wheel-status" id="wheel-status"></span>
+          </div>
+          <div class="wheel-stage">
+            <div class="wheel-orbit">
+              <span class="pointer" id="wheel-pointer" aria-hidden="true"></span>
+              <div class="wheel-disc" id="wheel-disc">
+                <canvas id="wheel" width="1024" height="1024" role="img" aria-label="Roleta sem participantes"></canvas>
+              </div>
+              <span class="wheel-hub" aria-hidden="true"><svg class="icon"><use href="#sparkles"/></svg></span>
+            </div>
+          </div>
+          <div class="wheel-actions">
+            <div class="draw-controls">
+              <button class="button primary draw-button" id="draw" disabled><svg class="icon"><use href="#sparkles"/></svg><span>Girar roleta</span></button>
+              <button class="button outline sound-button" id="wheel-sound" type="button" aria-pressed="true">Som do giro</button>
+            </div>
+            <button class="text-button" id="wheel-help" hidden>Adicionar colaboradores <svg class="icon"><use href="#arrow"/></svg></button>
+          </div>
+        </section>
+
+        <aside class="side-cards" aria-label="Ganhadores">
+          <section class="card winner-card" aria-labelledby="winner-heading">
+            <div class="card-header">
+              <div class="section-icon gold"><svg class="icon"><use href="#crown"/></svg></div>
+              <h2 id="winner-heading">Último ganhador</h2>
+            </div>
+            <div class="throne-stage">
+              <span class="throne-spark star-one" aria-hidden="true">✦</span>
+              <span class="throne-spark star-two" aria-hidden="true">✧</span>
+              <span class="throne-spark star-three" aria-hidden="true">✦</span>
+              <img class="throne-art" src="/throne.png" alt="" width="204" height="212">
+              <div class="royal-portrait" id="throne-portrait" hidden></div>
+            </div>
+            <div class="winner-caption" id="winner-caption" aria-live="polite">
+              <strong>O trono está vazio</strong>
+              <span>O primeiro ganhador vai aparecer aqui.</span>
+            </div>
+          </section>
+          <section class="card ranking-card" aria-labelledby="ranking-heading">
+            <div class="card-header">
+              <div class="section-icon purple"><svg class="icon"><use href="#trophy"/></svg></div>
+              <h2 id="ranking-heading">Ranking</h2>
+              <a class="text-button rank-link" href="#ranking">Ver todos <svg class="icon"><use href="#chevron"/></svg></a>
+            </div>
+            <div id="ranking-preview"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="page-ranking" hidden>
+      <div class="page-heading"><div><h1>Ranking<span class="heading-dot">.</span></h1><p>Classificação por número de vitórias.</p></div></div>
+      <div class="card listing" id="ranking-full"></div>
+    </section>
+    <section id="page-historico" hidden>
+      <div class="page-heading">
+        <div><h1>Histórico<span class="heading-dot">.</span></h1><p>Ganhadores dos últimos 50 sorteios.</p></div>
+        <div class="history-actions">
+          <span class="count-pill" id="draw-count"></span>
+          <button class="button danger-outline" id="open-reset" disabled>Limpar histórico</button>
+        </div>
+      </div>
+      <div class="card listing" id="history"></div>
+    </section>
+  </main>
+
+  <dialog id="people-dialog">
+    <div class="dialog-header">
+      <div><h2>Colaboradores</h2><p>Gerencie os nomes e as fotos da equipe.</p></div>
+      <button class="button outline icon-only" data-close="people-dialog" aria-label="Fechar"><svg class="icon"><use href="#close"/></svg></button>
+    </div>
+    <div id="roster-view">
+      <div class="roster-list" id="roster"></div>
+      <button class="button primary" id="add-person"><svg class="icon"><use href="#plus"/></svg>Adicionar colaborador</button>
+    </div>
+    <form id="person-form" hidden>
+      <p id="person-form-title" class="form-title"></p>
+      <div class="photo-field">
+        <div id="photo-preview"></div>
+        <div>
+          <label class="button outline file-label" for="photo"><svg class="icon"><use href="#camera"/></svg>Escolher foto</label>
+          <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden">
+          <button type="button" class="text-button" id="remove-photo" hidden>Remover foto</button>
+        </div>
+      </div>
+      <label class="field-label" for="person-name">Nome</label>
+      <input type="text" id="person-name" maxlength="80" required autocomplete="off" placeholder="Nome do colaborador">
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button class="button outline" type="button" id="cancel-person">Voltar</button>
+        <button class="button primary" id="save-person" type="submit">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-heading" aria-describedby="reset-description">
+    <div class="dialog-header">
+      <div>
+        <h2 id="reset-heading">Limpar histórico?</h2>
+        <p id="reset-description">Todos os sorteios serão apagados. Isso zera o ranking e libera o trono. Os colaboradores e as fotos serão preservados.</p>
+      </div>
+    </div>
+    <p class="form-error" id="reset-error" role="alert" hidden></p>
+    <div class="form-actions">
+      <button class="button outline" id="cancel-reset" data-close="reset-dialog" autofocus>Cancelar</button>
+      <button class="button danger" id="confirm-reset">Apagar histórico</button>
+    </div>
+  </dialog>
+
+  <dialog id="celebration">
+    <div class="celebrate-art">
+      <div class="section-icon gold celebrate-crown"><svg class="icon"><use href="#crown"/></svg></div>
+      <div id="celebrate-avatar"></div>
+    </div>
+    <h2>Parabéns!</h2>
+    <p id="celebrate-name"></p>
+    <button class="button primary" data-close="celebration">Concluir</button>
+  </dialog>
+  <canvas class="confetti" id="confetti" aria-hidden="true" popover="manual"></canvas>
+</body>
+</html>
