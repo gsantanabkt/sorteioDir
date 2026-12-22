@@ -6,8 +6,9 @@ const resetDialog = $('reset-dialog');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 const wheelTurns = 20;
-const wheelDuration = 6_000;
-const wheelAcceleration = 320;
+const wheelAcceleration = 450;
+const wheelCruise = 4_800;
+const wheelBraking = 7_250;
 let busy = false;
 let resetting = false;
 let loaded = false;
@@ -85,7 +86,9 @@ function renderWheel(people) {
   const radius = canvas.width / 2;
   const count = people.length || 8;
   const arc = Math.PI * 2 / count;
-  const colors = ['#6d37ad', '#43266e', '#9b6bd1', '#512d83', '#7844b8', '#3b245f'];
+  const colors = people.length
+    ? ['#703ac0', '#206f83', '#a23e65', '#815224', '#3d52a7', '#267856', '#954c9d', '#3d638e']
+    : ['#6d37ad', '#43266e', '#9b6bd1', '#512d83', '#7844b8', '#3b245f'];
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.save();
   context.translate(radius, radius);
@@ -98,15 +101,15 @@ function renderWheel(people) {
     context.closePath();
     context.fillStyle = colors[index % colors.length];
     context.fill();
-    context.strokeStyle = '#eadbff66';
-    context.lineWidth = 2;
+    context.strokeStyle = '#eadbff99';
+    context.lineWidth = 3;
     context.stroke();
     if (!people.length) continue;
     context.save();
     const center = angle + arc / 2;
     const leftSide = Math.cos(center) < -0.001;
     context.rotate(center + (leftSide ? Math.PI : 0));
-    const fontSize = Math.max(11, Math.min(42, Math.floor(1050 / count)));
+    const fontSize = Math.max(11, Math.min(54, Math.floor(1250 / count)));
     context.font = `700 ${fontSize}px "Segoe UI", system-ui, sans-serif`;
     context.textAlign = leftSide ? 'start' : 'end';
     context.textBaseline = 'middle';
@@ -137,7 +140,7 @@ function renderWheel(people) {
     const major = tick % 6 === 0;
     context.beginPath();
     context.arc(Math.cos(angle) * (radius - 24), Math.sin(angle) * (radius - 24),
-      major ? 7 : 4, 0, Math.PI * 2);
+      tick === 0 ? 13 : major ? 7 : 4, 0, Math.PI * 2);
     context.fillStyle = tick === 0 ? '#ffe2a6' : major ? '#e8cfff' : '#d6b7f680';
     context.fill();
   }
@@ -420,47 +423,58 @@ function playWheelTick() {
   tone.stop(now + .032);
 }
 
-function animateWheel(target, participantCount) {
+async function animateWheel(target, participantCount) {
   const disc = $('wheel-disc');
   const pointer = $('wheel-pointer');
   const startAngle = rotation;
   const distance = 360 * wheelTurns + (target - startAngle + 360) % 360;
-  const setAngle = angle => { disc.style.transform = `rotate(${angle}deg)`; };
   const sectorAngle = 360 / (participantCount === 1 ? 12 : participantCount);
   const sectorAt = angle => Math.floor(angle / sectorAngle + .5);
-  const accelerationShare = wheelAcceleration / wheelDuration;
+  const brakeStart = wheelAcceleration + wheelCruise;
+  const duration = brakeStart + wheelBraking;
+  // Acceleration and braking each average half the cruising speed.
+  const speed = distance / (wheelCruise + (wheelAcceleration + wheelBraking) / 2);
+  const accelerationDistance = speed * wheelAcceleration / 2;
+  const brakeDistance = distance - speed * wheelBraking / 2;
+  const animation = disc.animate([
+    { transform: `rotate(${startAngle}deg)`, offset: 0, easing: 'cubic-bezier(.333333, 0, .666667, .333333)' },
+    { transform: `rotate(${startAngle + accelerationDistance}deg)`, offset: wheelAcceleration / duration },
+    { transform: `rotate(${startAngle + brakeDistance}deg)`, offset: brakeStart / duration,
+      easing: 'cubic-bezier(.333333, .666667, .666667, 1)' },
+    { transform: `rotate(${startAngle + distance}deg)`, offset: 1 },
+  ], { duration, fill: 'forwards' });
+
   let sector = sectorAt(startAngle);
   let lastTick = -Infinity;
-
-  return new Promise(resolve => {
-    let startedAt;
-    function frame(now) {
-      startedAt ??= now;
-      const elapsed = now - startedAt;
-      if (elapsed >= wheelDuration) {
-        setAngle(target);
-        pointer.style.rotate = '';
-        resolve();
-        return;
-      }
-      // The two quadratic phases meet at the same speed, and braking ends at zero.
-      const progress = elapsed < wheelAcceleration
-        ? accelerationShare * (elapsed / wheelAcceleration) ** 2
-        : 1 - (1 - accelerationShare) * ((wheelDuration - elapsed) / (wheelDuration - wheelAcceleration)) ** 2;
-      const angle = startAngle + distance * progress;
-      setAngle(angle);
-      const nextSector = sectorAt(angle);
-      if (nextSector !== sector && now - lastTick >= 42) {
-        lastTick = now;
-        playWheelTick();
-      }
-      sector = nextSector;
-      const rebound = Math.min((now - lastTick) / 110, 1);
-      pointer.style.rotate = `${-11 * Math.sin(Math.PI * rebound) * (1 - rebound)}deg`;
-      requestAnimationFrame(frame);
+  function tickPointer(now) {
+    const elapsed = animation.currentTime ?? 0;
+    let traveled;
+    if (elapsed < wheelAcceleration) {
+      traveled = accelerationDistance * (elapsed / wheelAcceleration) ** 2;
+    } else if (elapsed < brakeStart) {
+      traveled = accelerationDistance + speed * (elapsed - wheelAcceleration);
+    } else {
+      traveled = distance - (distance - brakeDistance) * ((duration - elapsed) / wheelBraking) ** 2;
     }
-    requestAnimationFrame(frame);
-  });
+    const nextSector = sectorAt(startAngle + traveled);
+    if (nextSector !== sector && now - lastTick >= 42) {
+      lastTick = now;
+      playWheelTick();
+    }
+    sector = nextSector;
+    const rebound = Math.min((now - lastTick) / 110, 1);
+    pointer.style.rotate = `${-11 * Math.sin(Math.PI * rebound) * (1 - rebound)}deg`;
+    frame = requestAnimationFrame(tickPointer);
+  }
+  let frame = requestAnimationFrame(tickPointer);
+  try {
+    await animation.finished;
+    disc.style.transform = `rotate(${target}deg)`;
+  } finally {
+    cancelAnimationFrame(frame);
+    pointer.style.rotate = '';
+    animation.cancel();
+  }
 }
 
 async function spin() {

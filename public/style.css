@@ -54,9 +54,9 @@ h2 { font-size: 17px; font-weight: 720; letter-spacing: -.25px; }
 .wheel-status { margin-left: auto; font-size: 12px; color: #c8b5d8; display: flex; align-items: center; gap: 7px; }
 .wheel-status:not(:empty)::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #bd98ff; box-shadow: 0 0 9px #ab76ff9c; }
 .wheel-stage { flex: 1; display: grid; place-items: center; min-height: 0; padding: 26px 19px 16px; }
-.wheel-orbit { width: min(100%, 390px); aspect-ratio: 1; position: relative; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(from 15deg, #fce1ae, #a775df, #dec2ff, #7c4eac, #e4c184, #a67cde, #fce1ae); padding: 8px; box-shadow: 0 0 0 8px #7146a63c, 0 0 0 9px #b786ff30, 0 0 43px #ab62f85b, 0 19px 42px #100717a8; }
-.wheel-disc { width: 100%; aspect-ratio: 1; display: grid; border-radius: 50%; overflow: hidden; border: 2px solid #241336; }
-#wheel { width: 100%; height: 100%; display: block; }
+.wheel-orbit { width: min(100%, 390px); aspect-ratio: 1; position: relative; display: grid; place-items: center; border-radius: 50%; background: #211333; padding: 3px; box-shadow: 0 0 0 8px #7146a63c, 0 0 0 9px #b786ff30, 0 0 43px #ab62f85b, 0 19px 42px #100717a8; }
+.wheel-disc { width: 100%; aspect-ratio: 1; display: grid; border-radius: 50%; overflow: hidden; padding: 6px; background: conic-gradient(from -12deg, #ffe7a6 0deg 24deg, #7c4eac 29deg, #bb94ef 110deg, #e6bb71 151deg, #8b58ba 220deg, #cba2ff 295deg, #7c4eac 331deg, #ffe7a6 360deg); will-change: transform; }
+#wheel { width: 100%; height: 100%; display: block; border-radius: 50%; }
 .pointer { position: absolute; z-index: 2; top: -10px; left: 50%; width: 29px; height: 37px; background: linear-gradient(120deg, #fff0be, #c58b43); clip-path: polygon(1% 0, 99% 0, 100% 22%, 58% 100%, 42% 100%, 0 22%); translate: -50% 0; transform-origin: top center; }
 .wheel-hub { position: absolute; display: grid; place-items: center; width: 58px; height: 58px; border: 2px solid #f4d3a2; border-radius: 50%; color: #ffe3a5; background: radial-gradient(circle at 40% 20%, #654087, #221134 78%); box-shadow: 0 2px 16px #170921, inset 0 0 0 3px #b783d14a; }
 .wheel-hub .icon { width: 25px; height: 25px; }
